@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHER — AGI Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@400;500&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════════ */
+:root {
+  --paper:    #faf8f3;
+  --paper2:   #f3f0e8;
+  --paper3:   #ede9de;
+  --ink:      #1a1510;
+  --ink2:     #3d3628;
+  --ink3:     #6b6050;
+  --ink4:     #a89880;
+  --rule:     #d8d0c0;
+  --rule2:    #ebe6da;
+  --amber:    #c8720a;
+  --amber2:   #e8891a;
+  --amber-bg: rgba(200,114,10,0.06);
+  --teal:     #0a7c6c;
+  --teal-bg:  rgba(10,124,108,0.06);
+  --red:      #b83030;
+  --red-bg:   rgba(184,48,48,0.06);
+  --blue:     #1a4a8a;
+  --blue-bg:  rgba(26,74,138,0.06);
+  --purple:   #5a3080;
+  --purple-bg:rgba(90,48,128,0.06);
+  --display:  'Playfair Display', serif;
+  --body:     'Crimson Pro', serif;
+  --mono:     'DM Mono', monospace;
+  --r: 6px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+/* Grid paper background */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(200,114,10,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,114,10,0.04) 1px,transparent 1px);
+  background-size:32px 32px;
+  pointer-events:none;
+  z-index:0;
+}
+
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--paper2);}
+::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px;}
+
+/* ══════════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════════ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;
+  height:58px;
+  background:rgba(250,248,243,0.96);
+  backdrop-filter:blur(12px);
+  border-bottom:2px solid var(--ink);
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:0 32px;
+  z-index:1000;
+}
+
+.brand{display:flex;align-items:baseline;gap:12px;}
+
+.brand-name{
+  font-family:var(--display);
+  font-size:22px;font-weight:900;
+  letter-spacing:-0.5px;
+  color:var(--ink);
+  font-style:italic;
+}
+
+.brand-name em{color:var(--amber);font-style:normal;}
+
+.brand-tag{
+  font-family:var(--mono);
+  font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--ink4);
+  border:1px solid var(--rule);
+  padding:2px 8px;border-radius:2px;
+}
+
+.nav{display:flex;gap:2px;}
+
+.nav-btn{
+  font-family:var(--mono);
+  font-size:10px;letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--ink3);
+  padding:6px 12px;
+  border:1px solid transparent;
+  border-radius:3px;
+  cursor:pointer;
+  background:none;
+  transition:all 0.15s;
+}
+.nav-btn:hover{color:var(--ink);border-color:var(--rule2);}
+.nav-btn.active{color:var(--amber);border-color:var(--amber);background:var(--amber-bg);}
+
+.topbar-right{
+  display:flex;align-items:center;gap:10px;
+}
+
+.sys-badge{
+  font-family:var(--mono);font-size:9px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--teal);
+  background:var(--teal-bg);
+  border:1px solid rgba(10,124,108,0.2);
+  border-radius:3px;padding:4px 10px;
+  display:flex;align-items:center;gap:5px;
+}
+
+.pulse{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--teal);
+  animation:pulseAnim 2s infinite;
+}
+
+@keyframes pulseAnim{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ══════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════ */
+.shell{
+  display:flex;
+  min-height:100vh;
+  padding-top:58px;
+  position:relative;z-index:1;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:210px;min-width:210px;
+  background:var(--paper2);
+  border-right:1px solid var(--rule);
+  position:fixed;top:58px;left:0;
+  height:calc(100vh - 58px);
+  overflow-y:auto;
+  padding:20px 0;
+}
+
+.sidebar::-webkit-scrollbar{width:3px;}
+
+.sb-section{margin-bottom:4px;}
+
+.sb-label{
+  font-family:var(--mono);font-size:8px;
+  letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--ink4);
+  padding:12px 16px 4px;
+}
+
+.sb-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 16px;
+  cursor:pointer;
+  color:var(--ink3);
+  font-size:13px;font-family:var(--body);
+  transition:all 0.15s;
+  border-left:2px solid transparent;
+}
+.sb-item:hover{color:var(--ink);background:rgba(200,114,10,0.04);}
+.sb-item.active{color:var(--amber);border-left-color:var(--amber);background:var(--amber-bg);}
+
+.sb-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+
+.sb-num{
+  margin-left:auto;
+  font-family:var(--mono);font-size:9px;
+  color:var(--ink4);
+}
+
+/* MAIN */
+.main{
+  margin-left:210px;
+  flex:1;
+}
+
+/* ══════════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════════ */
+.page{
+  display:none;
+  padding:40px 48px;
+  min-height:calc(100vh - 58px);
+  animation:pgIn 0.3s ease;
+}
+.page.active{display:block;}
+
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════════════
+   TYPOGRAPHY
+══════════════════════════════════════════════ */
+.eyebrow{
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--amber);margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'§';color:var(--rule);}
+
+.page-title{
+  font-family:var(--display);
+  font-size:42px;font-weight:900;
+  letter-spacing:-1.5px;
+  color:var(--ink);
+  line-height:1.05;
+  margin-bottom:14px;
+}
+.page-title em{color:var(--amber);font-style:italic;}
+
+.page-desc{
+  font-size:17px;color:var(--ink3);
+  max-width:620px;line-height:1.75;
+  margin-bottom:40px;
+  font-style:italic;
+}
+
+.section-head{
+  font-family:var(--display);
+  font-size:18px;font-weight:700;
+  color:var(--ink);
+  margin:32px 0 14px;
+  display:flex;align-items:center;gap:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--rule2);
+}
+.section-num{
+  font-family:var(--mono);font-size:11px;
+  color:var(--amber);letter-spacing:1px;
+}
+
+/* ══════════════════════════════════════════════
+   COMPONENTS
+══════════════════════════════════════════════ */
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+/* CARDS */
+.card{
+  background:white;
+  border:1px solid var(--rule);
+  border-radius:var(--r);
+  padding:22px;
+  transition:all 0.2s;
+  position:relative;
+  overflow:hidden;
+}
+.card:hover{
+  border-color:var(--amber);
+  box-shadow:0 4px 24px rgba(200,114,10,0.1);
+  transform:translateY(-2px);
+}
+.card-accent{
+  position:absolute;top:0;left:0;right:0;
+  height:3px;
+  background:var(--amber);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.3s;
+}
+.card:hover .card-accent{transform:scaleX(1);}
+
+.card-icon{font-size:26px;margin-bottom:12px;display:block;}
+.card-title{
+  font-family:var(--display);font-size:15px;font-weight:700;
+  color:var(--ink);margin-bottom:8px;
+}
+.card-body{font-size:13px;color:var(--ink3);line-height:1.65;}
+
+/* STAT CARD */
+.stat{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:18px;text-align:center;
+}
+.stat-num{
+  font-family:var(--display);font-size:30px;font-weight:900;
+  color:var(--ink);line-height:1;margin-bottom:4px;
+}
+.stat-lbl{
+  font-family:var(--mono);font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--ink4);
+}
+
+/* PROGRESS */
+.pbar{
+  height:5px;background:var(--rule2);border-radius:3px;
+  overflow:hidden;margin-top:8px;
+}
+.pfill{
+  height:100%;border-radius:3px;
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+}
+
+/* BADGES */
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  font-family:var(--mono);font-size:10px;
+  padding:2px 8px;border-radius:2px;font-weight:500;
+}
+.b-amber{background:var(--amber-bg);border:1px solid rgba(200,114,10,0.2);color:var(--amber);}
+.b-teal{background:var(--teal-bg);border:1px solid rgba(10,124,108,0.2);color:var(--teal);}
+.b-red{background:var(--red-bg);border:1px solid rgba(184,48,48,0.2);color:var(--red);}
+.b-blue{background:var(--blue-bg);border:1px solid rgba(26,74,138,0.2);color:var(--blue);}
+.b-purple{background:var(--purple-bg);border:1px solid rgba(90,48,128,0.2);color:var(--purple);}
+
+/* DIVIDER */
+.rule{
+  height:1px;
+  background:linear-gradient(90deg,var(--amber),var(--rule2),transparent);
+  margin:28px 0;
+}
+
+/* TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.tag{
+  font-family:var(--mono);font-size:10px;
+  padding:2px 8px;border-radius:2px;
+  background:var(--paper2);
+  border:1px solid var(--rule);
+  color:var(--ink3);
+}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 20px;border-radius:3px;
+  font-family:var(--mono);font-size:11px;
+  letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all 0.15s;
+  border:none;
+}
+.btn-primary{
+  background:var(--ink);color:var(--paper);
+  box-shadow:3px 3px 0 var(--amber);
+}
+.btn-primary:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--amber);}
+.btn-primary:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--amber);}
+.btn-outline{
+  background:transparent;color:var(--ink);
+  border:1.5px solid var(--ink);
+}
+.btn-outline:hover{background:var(--ink);color:var(--paper);}
+.btn-amber{
+  background:var(--amber);color:white;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.btn-amber:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink);}
+
+/* INPUT */
+.input{
+  background:white;
+  border:1.5px solid var(--rule);
+  border-radius:3px;
+  color:var(--ink);
+  font-family:var(--body);font-size:15px;
+  padding:10px 14px;outline:none;width:100%;
+  transition:border-color 0.2s;
+}
+.input:focus{border-color:var(--amber);}
+.input::placeholder{color:var(--ink4);}
+textarea.input{resize:vertical;min-height:80px;line-height:1.6;}
+
+/* TABLE */
+.table{width:100%;border-collapse:collapse;font-size:13px;}
+.table th{
+  text-align:left;padding:9px 14px;
+  background:var(--paper2);
+  color:var(--ink3);font-family:var(--mono);font-size:9px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  border-bottom:2px solid var(--rule);font-weight:500;
+}
+.table td{
+  padding:10px 14px;border-bottom:1px solid var(--rule2);
+  color:var(--ink2);vertical-align:top;
+}
+.table tr:last-child td{border-bottom:none;}
+.table tr:hover td{background:var(--amber-bg);}
+
+/* BLOCKQUOTE / CALLOUT */
+.callout{
+  border-left:4px solid var(--amber);
+  background:var(--amber-bg);
+  border-radius:0 var(--r) var(--r) 0;
+  padding:14px 18px;margin:16px 0;
+  font-style:italic;font-size:14px;color:var(--ink2);
+}
+
+.callout-teal{border-left-color:var(--teal);background:var(--teal-bg);}
+.callout-red{border-left-color:var(--red);background:var(--red-bg);}
+
+/* TERMINAL */
+.term{
+  background:var(--ink);
+  border-radius:var(--r);overflow:hidden;
+  font-family:var(--mono);font-size:12px;
+  border:1px solid var(--ink2);
+}
+.term-bar{
+  background:#2a2318;border-bottom:1px solid #3a3020;
+  padding:8px 14px;display:flex;align-items:center;gap:8px;
+}
+.term-dots{display:flex;gap:5px;}
+.td{width:10px;height:10px;border-radius:50%;}
+.td-r{background:#ff5f56;}.td-y{background:#ffbd2e;}.td-g{background:#27c93f;}
+.term-ttl{font-size:10px;color:#a89880;letter-spacing:1px;}
+.term-body{
+  padding:16px;min-height:80px;
+  color:#c8b890;line-height:1.8;
+}
+.tl{display:flex;gap:8px;}
+.tp{color:var(--amber);}
+.tc{color:white;}
+.to{color:#8bc89f;padding-left:16px;}
+.tw{color:#ffbd2e;padding-left:16px;}
+.te{color:#ff8888;padding-left:16px;}
+.td2{color:#886858;padding-left:16px;font-style:italic;}
+
+/* ══════════════════════════════════════════════
+   PAGE 1: OVERVIEW
+══════════════════════════════════════════════ */
+.hero-layout{
+  display:grid;grid-template-columns:1fr 380px;
+  gap:40px;align-items:start;margin-bottom:40px;
+}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--ink4);
+  border:1px solid var(--rule);
+  border-radius:2px;padding:4px 10px;
+  margin-bottom:14px;
+}
+
+.hero-super{
+  font-family:var(--display);
+  font-size:56px;font-weight:900;
+  letter-spacing:-2.5px;line-height:0.95;
+  color:var(--ink);margin-bottom:18px;
+}
+.hero-super em{color:var(--amber);font-style:italic;}
+
+.hero-sub{
+  font-size:18px;color:var(--ink3);
+  line-height:1.7;max-width:500px;
+  font-style:italic;margin-bottom:28px;
+}
+
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ROADMAP COLUMN */
+.roadmap-panel{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:22px;
+}
+.roadmap-title{
+  font-family:var(--display);font-size:14px;font-weight:700;
+  color:var(--ink);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+
+.phase{
+  display:flex;gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--rule2);
+  position:relative;
+}
+.phase:last-child{border-bottom:none;}
+
+.phase-line{
+  display:flex;flex-direction:column;
+  align-items:center;gap:0;
+}
+.phase-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--rule);
+  background:white;
+  flex-shrink:0;margin-top:4px;
+  transition:all 0.2s;
+}
+.phase.done .phase-dot{background:var(--amber);border-color:var(--amber);}
+.phase.active .phase-dot{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg);}
+.phase-stem{width:2px;flex:1;background:var(--rule2);margin-top:2px;}
+.phase:last-child .phase-stem{display:none;}
+
+.phase-content{flex:1;}
+.phase-num{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--ink4);margin-bottom:2px;}
+.phase-name{font-size:13px;font-weight:600;color:var(--ink);}
+.phase-desc{font-size:12px;color:var(--ink3);margin-top:2px;}
+
+/* OVERVIEW STATS ROW */
+.overview-stats{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:14px;margin-bottom:32px;
+}
+
+/* PROBLEM VS SOLUTION */
+.vs-grid{
+  display:grid;grid-template-columns:1fr 40px 1fr;
+  gap:0;align-items:start;margin-bottom:32px;
+}
+.vs-box{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:20px;
+}
+.vs-box.solution{border-color:var(--teal);background:var(--teal-bg);}
+.vs-label{
+  font-family:var(--mono);font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.vs-vs{
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:20px;font-weight:900;
+  color:var(--rule);
+  margin-top:24px;
+}
+.vs-item{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:13px;color:var(--ink3);padding:5px 0;
+  border-bottom:1px solid var(--rule2);
+}
+.vs-item:last-child{border-bottom:none;}
+.vs-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);flex-shrink:0;margin-top:6px;
+}
+.vs-dot.ok{background:var(--teal);}
+
+/* ══════════════════════════════════════════════
+   PAGE 2: CAPABILITIES
+══════════════════════════════════════════════ */
+.cap-card{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:22px;
+  transition:all 0.2s;
+  position:relative;overflow:hidden;
+}
+.cap-card:hover{border-color:var(--amber);transform:translateY(-2px);box-shadow:0 6px 24px rgba(200,114,10,0.1);}
+.cap-bar{
+  position:absolute;bottom:0;left:0;right:0;
+  height:3px;transform:scaleX(0);
+  transform-origin:left;transition:transform 0.3s;
+}
+.cap-card:hover .cap-bar{transform:scaleX(1);}
+
+.cap-num{
+  font-family:var(--display);font-size:36px;font-weight:900;
+  color:var(--rule);line-height:1;margin-bottom:10px;
+  font-style:italic;
+}
+.cap-title{
+  font-family:var(--display);font-size:16px;font-weight:700;
+  color:var(--ink);margin-bottom:8px;
+}
+.cap-desc{font-size:13px;color:var(--ink3);line-height:1.65;}
+
+.example-box{
+  background:var(--paper2);
+  border:1px solid var(--rule);
+  border-radius:var(--r);
+  padding:16px;margin-top:14px;
+}
+.example-label{
+  font-family:var(--mono);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--ink4);margin-bottom:6px;
+}
+.example-body{font-size:12px;color:var(--ink2);line-height:1.6;}
+
+/* ══════════════════════════════════════════════
+   PAGE 3: ARCHITECTURE
+══════════════════════════════════════════════ */
+.arch-component{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:18px 20px;
+  margin-bottom:10px;
+  display:flex;align-items:flex-start;gap:16px;
+  transition:all 0.15s;
+  cursor:default;
+}
+.arch-component:hover{
+  border-color:var(--amber);
+  transform:translateX(6px);
+  box-shadow:-4px 0 0 var(--amber);
+}
+.arch-icon{
+  font-size:22px;flex-shrink:0;width:36px;
+  text-align:center;margin-top:2px;
+}
+.arch-content{flex:1;}
+.arch-name{
+  font-family:var(--display);font-size:15px;font-weight:700;
+  color:var(--ink);margin-bottom:4px;
+}
+.arch-desc{font-size:13px;color:var(--ink3);margin-bottom:8px;}
+.arch-status{flex-shrink:0;text-align:right;}
+
+/* MEMORY DIAGRAM */
+.mem-diagram{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+}
+.mem-box{
+  background:white;border:2px solid var(--rule);
+  border-radius:var(--r);padding:18px;text-align:center;
+  transition:all 0.2s;
+}
+.mem-box:hover{border-color:var(--amber);background:var(--amber-bg);}
+.mem-icon{font-size:28px;margin-bottom:10px;}
+.mem-title{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.mem-desc{font-size:12px;color:var(--ink3);}
+
+/* ══════════════════════════════════════════════
+   PAGE 4: AGENT NETWORK
+══════════════════════════════════════════════ */
+.agent-card{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:20px;
+  transition:all 0.2s;
+  position:relative;
+}
+.agent-card:hover{
+  border-color:var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+  transform:translate(-2px,-2px);
+}
+.agent-avatar{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:12px;
+  border:2px solid var(--rule);
+}
+.agent-name{
+  font-family:var(--display);font-size:15px;font-weight:700;
+  color:var(--ink);margin-bottom:4px;
+}
+.agent-role{font-size:13px;color:var(--ink3);line-height:1.55;margin-bottom:10px;}
+.agent-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:10px;border-top:1px solid var(--rule2);margin-top:10px;
+}
+.agent-stat{font-family:var(--mono);font-size:11px;color:var(--ink4);}
+.agent-stat span{color:var(--amber);font-weight:500;}
+
+/* TASK RUNNER */
+.task-box{
+  background:white;border:1.5px solid var(--rule);
+  border-radius:var(--r);overflow:hidden;
+}
+.task-hdr{
+  background:var(--paper2);border-bottom:1px solid var(--rule);
+  padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.task-hdr-title{
+  font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);
+}
+.task-body{padding:18px;}
+.task-input-row{display:flex;gap:10px;margin-bottom:10px;}
+.task-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+.task-chip{
+  font-family:var(--mono);font-size:10px;
+  padding:4px 10px;border-radius:2px;
+  background:var(--paper2);border:1px solid var(--rule);
+  color:var(--ink3);cursor:pointer;transition:all 0.15s;
+}
+.task-chip:hover{background:var(--amber-bg);border-color:var(--amber);color:var(--amber);}
+
+.task-log{
+  background:var(--ink);border-radius:3px;
+  padding:14px;min-height:180px;max-height:300px;
+  overflow-y:auto;
+  font-family:var(--mono);font-size:11.5px;
+  line-height:1.8;margin-top:12px;
+}
+.task-log::-webkit-scrollbar{width:3px;}
+.task-log::-webkit-scrollbar-thumb{background:#3a3020;}
+.ll{display:flex;gap:8px;animation:logIn 0.2s ease;}
+.lt{color:#886858;flex-shrink:0;}
+.la{color:var(--amber);flex-shrink:0;min-width:72px;}
+.lm{color:#c8b890;}
+.lm.ok{color:#8bc89f;}.lm.warn{color:#ffbd2e;}.lm.err{color:#ff8888;}.lm.hi{color:white;}
+@keyframes logIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
+
+/* ══════════════════════════════════════════════
+   PAGE 5: SAFETY
+══════════════════════════════════════════════ */
+.safety-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:28px;
+}
+.safety-meter{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:20px;text-align:center;
+}
+.meter-ring{width:90px;height:90px;margin:0 auto 10px;position:relative;}
+.meter-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+.mr-bg{fill:none;stroke:var(--rule2);stroke-width:8;}
+.mr-fill{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:220;transition:stroke-dashoffset 1.5s ease;}
+.meter-val{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.meter-pct{font-family:var(--display);font-size:20px;font-weight:900;line-height:1;}
+.meter-sub{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--ink4);margin-top:1px;}
+
+.policy-item{
+  background:white;border:1px solid var(--rule);
+  border-left:4px solid;
+  border-radius:0 var(--r) var(--r) 0;
+  padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:flex-start;gap:12px;
+  transition:all 0.15s;
+}
+.policy-item:hover{transform:translateX(4px);}
+.pi-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.pi-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.pi-desc{font-size:12.5px;color:var(--ink3);line-height:1.55;}
+
+/* RISK MATRIX */
+.risk-matrix{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;
+}
+.risk-card{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:16px;
+}
+.risk-category{
+  font-family:var(--mono);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:8px;
+}
+.risk-item{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:12.5px;color:var(--ink3);
+  padding:5px 0;border-bottom:1px solid var(--rule2);
+}
+.risk-item:last-child{border-bottom:none;}
+.ri-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+
+/* ══════════════════════════════════════════════
+   PAGE 6: METRICS
+══════════════════════════════════════════════ */
+.kpi-big{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:20px;position:relative;
+  overflow:hidden;
+}
+.kpi-big::after{
+  content:'';position:absolute;
+  top:-20px;right:-20px;
+  width:80px;height:80px;border-radius:50%;
+  background:var(--amber-bg);
+}
+.kpi-label{
+  font-family:var(--mono);font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--ink4);margin-bottom:6px;
+}
+.kpi-val{
+  font-family:var(--display);font-size:40px;font-weight:900;
+  line-height:1;margin-bottom:6px;color:var(--ink);
+}
+.kpi-change{font-family:var(--mono);font-size:11px;}
+.kpi-up{color:var(--teal);}
+.kpi-down{color:var(--red);}
+
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:10px;}
+.sb{flex:1;border-radius:2px 2px 0 0;min-height:4px;transition:background 0.2s;}
+.sb:hover{filter:brightness(1.2);}
+
+/* ══════════════════════════════════════════════
+   PAGE 7: LIVE AGI CHAT
+══════════════════════════════════════════════ */
+.aether-layout{
+  display:grid;
+  grid-template-columns:1fr 300px;
+  gap:18px;
+  height:calc(100vh - 180px);
+}
+
+.chat-wrap{
+  background:white;border:1.5px solid var(--rule);
+  border-radius:var(--r);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.chat-hdr{
+  background:var(--paper2);border-bottom:1px solid var(--rule);
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+}
+.chat-logo{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;
+}
+.chat-name{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);}
+.chat-status{font-family:var(--mono);font-size:10px;color:var(--teal);}
+.chat-msgs{
+  flex:1;overflow-y:auto;
+  padding:20px;display:flex;flex-direction:column;gap:14px;
+}
+.chat-msgs::-webkit-scrollbar{width:3px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--rule);}
+
+.msg{display:flex;gap:10px;animation:pgIn 0.25s ease;}
+.msg.user{flex-direction:row-reverse;}
+.msg-av{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;margin-top:2px;
+  border:1px solid var(--rule);
+}
+.msg-av.ai{background:var(--ink);}
+.msg-bubble{
+  max-width:75%;padding:12px 15px;
+  border-radius:var(--r);font-size:14px;line-height:1.6;
+}
+.msg.ai .msg-bubble{
+  background:var(--paper2);border:1px solid var(--rule);
+  color:var(--ink);border-top-left-radius:2px;
+}
+.msg.user .msg-bubble{
+  background:var(--ink);color:var(--paper);
+  border-top-right-radius:2px;
+}
+.msg-bubble code{
+  background:rgba(200,114,10,0.1);
+  border:1px solid rgba(200,114,10,0.2);
+  border-radius:2px;padding:1px 5px;
+  font-family:var(--mono);font-size:11.5px;color:var(--amber);
+}
+.msg-bubble pre{
+  background:var(--ink);color:#c8b890;
+  border-radius:3px;padding:10px;margin-top:8px;
+  overflow-x:auto;font-family:var(--mono);font-size:11px;line-height:1.6;
+}
+.msg-bubble ul{padding-left:16px;margin-top:6px;}
+.msg-bubble li{margin-bottom:4px;font-size:13.5px;color:var(--ink3);}
+.msg-bubble strong{color:var(--amber);}
+.msg-bubble p{margin-bottom:8px;}
+.msg-bubble p:last-child{margin-bottom:0;}
+.msg-bubble h3{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);margin:10px 0 4px;}
+
+.typing-anim{
+  display:flex;gap:4px;align-items:center;
+  padding:10px 14px;
+  background:var(--paper2);border:1px solid var(--rule);
+  border-radius:var(--r);border-top-left-radius:2px;
+  width:fit-content;
+}
+.typing-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--ink4);
+  animation:typBnc 1.2s infinite;
+}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typBnc{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+
+.chat-inp-area{
+  padding:12px 14px;border-top:1px solid var(--rule);
+  display:flex;gap:8px;
+}
+.chat-inp{
+  flex:1;background:var(--paper2);
+  border:1.5px solid var(--rule);border-radius:3px;
+  color:var(--ink);font-family:var(--body);font-size:14px;
+  padding:9px 12px;outline:none;transition:border-color 0.2s;
+}
+.chat-inp:focus{border-color:var(--amber);}
+.chat-inp::placeholder{color:var(--ink4);}
+.chat-send{
+  width:38px;height:38px;
+  background:var(--ink);border:none;border-radius:3px;
+  color:var(--paper);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all 0.15s;
+}
+.chat-send:hover{background:var(--amber);}
+.chat-send:disabled{background:var(--rule);cursor:not-allowed;}
+
+/* AGENTS PANEL */
+.agents-wrap{display:flex;flex-direction:column;gap:10px;}
+.mini-agent{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:12px 14px;transition:all 0.2s;
+}
+.mini-agent.lit{
+  border-color:var(--amber);
+  background:var(--amber-bg);
+  box-shadow:2px 2px 0 var(--amber);
+}
+.ma-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.ma-icon{font-size:14px;}
+.ma-name{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink);font-weight:500;}
+.ma-status{margin-left:auto;}
+.ma-log{font-family:var(--mono);font-size:10px;color:var(--ink4);line-height:1.5;min-height:20px;}
+
+.quick-prompts{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:14px;
+}
+.qp-title{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px;}
+.qp-btn{
+  display:block;width:100%;text-align:left;
+  background:var(--paper2);border:1px solid var(--rule);
+  border-radius:3px;padding:8px 10px;
+  font-size:12px;color:var(--ink3);cursor:pointer;
+  margin-bottom:6px;transition:all 0.15s;
+  font-family:var(--body);
+}
+.qp-btn:hover{background:var(--amber-bg);border-color:var(--amber);color:var(--amber);}
+.qp-btn:last-child{margin-bottom:0;}
+
+/* ══════════════════════════════════════════════
+   PAGE 8: ROADMAP
+══════════════════════════════════════════════ */
+.phase-big{
+  background:white;border:1px solid var(--rule);
+  border-radius:var(--r);padding:24px;margin-bottom:14px;
+  display:grid;grid-template-columns:60px 1fr auto;
+  gap:20px;align-items:start;transition:all 0.2s;
+}
+.phase-big:hover{border-color:var(--amber);box-shadow:4px 0 0 var(--amber);}
+.phase-big-num{
+  font-family:var(--display);font-size:48px;font-weight:900;
+  font-style:italic;color:var(--rule);line-height:1;
+}
+.phase-big-title{font-family:var(--display);font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.phase-big-sub{font-size:14px;color:var(--ink3);line-height:1.65;}
+.phase-big-features{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+
+/* Impact chart */
+.impact-bar-wrap{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.impact-row{display:flex;align-items:center;gap:12px;}
+.impact-lbl{font-size:12.5px;color:var(--ink3);min-width:160px;}
+.impact-bar{flex:1;height:6px;background:var(--rule2);border-radius:3px;overflow:hidden;}
+.impact-fill{height:100%;border-radius:3px;background:var(--amber);transition:width 1.2s ease;}
+.impact-val{font-family:var(--mono);font-size:11px;color:var(--amber);min-width:36px;text-align:right;}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════ */
+@media(max-width:960px){
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+  .page{padding:24px 20px;}
+  .hero-layout,.aether-layout,.vs-grid,.g2,.g3,.g4{grid-template-columns:1fr;}
+  .overview-stats{grid-template-columns:repeat(2,1fr);}
+  .safety-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TOPBAR ═══════════════ -->
+<nav class="topbar">
+  <div class="brand">
+    <div class="brand-name">A<em>E</em>THER</div>
+    <div class="brand-tag">AGI Platform</div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="nav('overview',this)">Overview</button>
+    <button class="nav-btn" onclick="nav('capabilities',this)">Capabilities</button>
+    <button class="nav-btn" onclick="nav('architecture',this)">Architecture</button>
+    <button class="nav-btn" onclick="nav('agents',this)">Agents</button>
+    <button class="nav-btn" onclick="nav('safety',this)">Safety</button>
+    <button class="nav-btn" onclick="nav('metrics',this)">Metrics</button>
+    <button class="nav-btn" onclick="nav('aether',this)">AETHER AI</button>
+    <button class="nav-btn" onclick="nav('roadmap',this)">Roadmap</button>
+  </div>
+
+  <div class="topbar-right">
+    <div class="sys-badge"><div class="pulse"></div>System Online</div>
+  </div>
+</nav>
+
+<div class="shell">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-label">Platform</div>
+    <div class="sb-item active" onclick="nav('overview',null,this)"><span class="sb-icon">🏛️</span>Overview</div>
+    <div class="sb-item" onclick="nav('capabilities',null,this)"><span class="sb-icon">⚙️</span>Capabilities<span class="sb-num">5</span></div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Technical</div>
+    <div class="sb-item" onclick="nav('architecture',null,this)"><span class="sb-icon">🏗️</span>Architecture</div>
+    <div class="sb-item" onclick="nav('agents',null,this)"><span class="sb-icon">🤖</span>Agent Network<span class="sb-num">4</span></div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Operations</div>
+    <div class="sb-item" onclick="nav('safety',null,this)"><span class="sb-icon">🛡️</span>Safety & Risk</div>
+    <div class="sb-item" onclick="nav('metrics',null,this)"><span class="sb-icon">📊</span>Metrics</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Interface</div>
+    <div class="sb-item" onclick="nav('aether',null,this)"><span class="sb-icon">✦</span>AETHER AI<span class="sb-num" style="color:var(--teal);">live</span></div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Strategy</div>
+    <div class="sb-item" onclick="nav('roadmap',null,this)"><span class="sb-icon">🗺️</span>Roadmap</div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main">
+
+<!-- ════════════════════════════════════════
+     PAGE: OVERVIEW
+════════════════════════════════════════ -->
+<div class="page active" id="p-overview">
+  <div class="hero-layout">
+    <div>
+      <div class="hero-badge">§ Product Requirements Document · v2.0</div>
+      <div class="hero-super">General<br><em>Intelligence</em><br>Platform</div>
+      <div class="hero-sub">A safe, scalable, continuously learning intelligence system capable of solving complex multi-domain problems at or beyond human-level capability.</div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="nav('aether')">✦ Launch AETHER AI</button>
+        <button class="btn btn-outline" onclick="nav('capabilities')">Explore Capabilities →</button>
+      </div>
+    </div>
+
+    <!-- ROADMAP COLUMN -->
+    <div class="roadmap-panel">
+      <div class="roadmap-title">📍 Development Roadmap</div>
+      <div class="phase done">
+        <div class="phase-line"><div class="phase-dot"></div><div class="phase-stem"></div></div>
+        <div class="phase-content">
+          <div class="phase-num">PHASE 01</div>
+          <div class="phase-name">Advanced AI Agents</div>
+          <div class="phase-desc">Autonomous task agents for research & enterprise</div>
+        </div>
+      </div>
+      <div class="phase active">
+        <div class="phase-line"><div class="phase-dot"></div><div class="phase-stem"></div></div>
+        <div class="phase-content">
+          <div class="phase-num">PHASE 02</div>
+          <div class="phase-name">Multi-Agent Systems</div>
+          <div class="phase-desc">Collaborative AI solving complex problems</div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-line"><div class="phase-dot"></div><div class="phase-stem"></div></div>
+        <div class="phase-content">
+          <div class="phase-num">PHASE 03</div>
+          <div class="phase-name">General Problem Solvers</div>
+          <div class="phase-desc">Cross-domain reasoning capabilities</div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-line"><div class="phase-dot"></div></div>
+        <div class="phase-content">
+          <div class="phase-num">PHASE 04</div>
+          <div class="phase-name">True AGI</div>
+          <div class="phase-desc">Human-level general intelligence</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="overview-stats">
+    <div class="stat"><div class="stat-num" id="sc1">0</div><div class="stat-lbl">Core Capabilities</div></div>
+    <div class="stat"><div class="stat-num" id="sc2">0</div><div class="stat-lbl">Architecture Components</div></div>
+    <div class="stat"><div class="stat-num" id="sc3">0</div><div class="stat-lbl">Agent Types</div></div>
+    <div class="stat"><div class="stat-num" id="sc4">0</div><div class="stat-lbl">Target Domains</div></div>
+    <div class="stat"><div class="stat-num" id="sc5">0</div><div class="stat-lbl">Roadmap Phases</div></div>
+  </div>
+
+  <!-- PROBLEM vs SOLUTION -->
+  <div class="section-head"><span class="section-num">§ 2</span>Problem Statement</div>
+  <div class="vs-grid">
+    <div class="vs-box">
+      <div class="vs-label" style="color:var(--red);">Current State — Narrow AI Limitations</div>
+      <div class="vs-item"><div class="vs-dot"></div>Only performs specific, predefined tasks</div>
+      <div class="vs-item"><div class="vs-dot"></div>Cannot cross-domain reason without retraining</div>
+      <div class="vs-item"><div class="vs-dot"></div>Lacks real-world understanding and context</div>
+      <div class="vs-item"><div class="vs-dot"></div>No autonomous planning or task decomposition</div>
+      <div class="vs-item"><div class="vs-dot"></div>Zero lifelong learning from experience</div>
+    </div>
+    <div class="vs-vs">→</div>
+    <div class="vs-box solution">
+      <div class="vs-label" style="color:var(--teal);">AETHER — AGI Solution</div>
+      <div class="vs-item"><div class="vs-dot ok"></div>Solves new problems without retraining</div>
+      <div class="vs-item"><div class="vs-dot ok"></div>Reasons across disciplines natively</div>
+      <div class="vs-item"><div class="vs-dot ok"></div>Understands real-world context and causality</div>
+      <div class="vs-item"><div class="vs-dot ok"></div>Autonomous goal decomposition and execution</div>
+      <div class="vs-item"><div class="vs-dot ok"></div>Continuous lifelong learning from feedback</div>
+    </div>
+  </div>
+
+  <!-- TARGET USERS -->
+  <div class="section-head"><span class="section-num">§ 3</span>Target Users</div>
+  <div class="g2">
+    <div>
+      <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px;">Primary Users</div>
+      <div class="g2" style="gap:10px;">
+        <div class="card"><div class="card-accent"></div><span class="card-icon">🔬</span><div class="card-title">Research Scientists</div><div class="card-body">Drug discovery, materials science, climate research</div></div>
+        <div class="card"><div class="card-accent"></div><span class="card-icon">🏛️</span><div class="card-title">Governments</div><div class="card-body">Policy analysis, national strategy, defense</div></div>
+        <div class="card"><div class="card-accent"></div><span class="card-icon">🏢</span><div class="card-title">Large Enterprises</div><div class="card-body">Complex automation, decision support</div></div>
+        <div class="card"><div class="card-accent"></div><span class="card-icon">🤖</span><div class="card-title">Robotics Companies</div><div class="card-body">Physical system control and coordination</div></div>
+      </div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px;">Secondary Users</div>
+      <div class="callout">
+        <strong>AI Developers</strong> — Build applications on top of the AGI platform via APIs and SDKs.
+      </div>
+      <div class="callout callout-teal">
+        <strong>Healthcare & Biotech</strong> — Multimodal medical diagnosis, genomics research.
+      </div>
+      <div class="callout">
+        <strong>Financial Institutions</strong> — Market forecasting, risk modeling, compliance.
+      </div>
+      <div class="callout callout-teal">
+        <strong>Manufacturing</strong> — Industrial automation, quality control, supply chain.
+      </div>
+    </div>
+  </div>
+</div><!-- /overview -->
+
+<!-- ════════════════════════════════════════
+     PAGE: CAPABILITIES
+════════════════════════════════════════ -->
+<div class="page" id="p-capabilities">
+  <div class="eyebrow">PRD Section 4</div>
+  <h1 class="page-title">Core <em>Capabilities</em></h1>
+  <p class="page-desc">Five foundational intelligence capabilities that together constitute a general-purpose AI system capable of operating across all domains.</p>
+
+  <div class="g2" style="margin-bottom:24px;">
+    <div class="cap-card">
+      <div class="cap-bar" style="background:var(--amber);"></div>
+      <div class="cap-num">4.1</div>
+      <div class="cap-title">General Reasoning</div>
+      <div class="cap-desc">Ability to solve new problems without retraining, reason across disciplines, perform logical deduction, and generate novel solutions beyond training data.</div>
+      <div class="example-box">
+        <div class="example-label">Example Tasks</div>
+        <div class="example-body">Scientific discovery · Engineering design · Strategic planning · Novel hypothesis generation</div>
+      </div>
+      <div class="tags">
+        <span class="tag">Chain-of-Thought</span><span class="tag">Logical Inference</span><span class="tag">Zero-Shot</span>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-bar" style="background:var(--teal);"></div>
+      <div class="cap-num">4.2</div>
+      <div class="cap-title">Cross-Domain Learning</div>
+      <div class="cap-desc">Transfer learning across domains including science, medicine, business, engineering, language, and mathematics — with knowledge synergizing across fields.</div>
+      <div class="example-box">
+        <div class="example-label">Domains Supported</div>
+        <div class="example-body">Biology + Chemistry + Physics + Law + Finance + Engineering + Social Sciences</div>
+      </div>
+      <div class="tags">
+        <span class="tag">Transfer Learning</span><span class="tag">Meta-Learning</span><span class="tag">Domain Adaptation</span>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-bar" style="background:var(--blue);"></div>
+      <div class="cap-num">4.3</div>
+      <div class="cap-title">Autonomous Task Execution</div>
+      <div class="cap-desc">Decomposes complex goals into executable subtasks, plans sequences of actions, interacts with external tools, and evaluates outcomes autonomously.</div>
+      <div class="example-box">
+        <div class="example-label">Full Example Flow</div>
+        <div class="example-body">Goal: "Design a renewable energy grid for a city" → Research sources → Analyze climate → Design infrastructure → Simulate costs → Propose final design</div>
+      </div>
+      <div class="tags">
+        <span class="tag">Goal Decomposition</span><span class="tag">Tool Use</span><span class="tag">Replanning</span>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-bar" style="background:var(--purple);"></div>
+      <div class="cap-num">4.4</div>
+      <div class="cap-title">Continuous Learning</div>
+      <div class="cap-desc">Lifelong learning from ongoing experience. Continuously updates knowledge, adapts to new environments, and improves through human feedback without forgetting.</div>
+      <div class="example-box">
+        <div class="example-label">Learning Methods</div>
+        <div class="example-body">RLHF · Self-play · Online fine-tuning · Knowledge distillation · Feedback loops</div>
+      </div>
+      <div class="tags">
+        <span class="tag">RLHF</span><span class="tag">Lifelong</span><span class="tag">Adaptive</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-MODAL FULL WIDTH -->
+  <div class="cap-card" style="background:var(--ink);color:var(--paper);">
+    <div class="cap-bar" style="background:var(--amber);transform:scaleX(1);"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div class="cap-num" style="color:rgba(255,255,255,0.15);">4.5</div>
+        <div class="cap-title" style="color:white;">Multi-Modal Understanding</div>
+        <div class="cap-desc" style="color:rgba(200,185,160,1);">Processes and reasons across text, images, video, audio, sensor data, and structured databases simultaneously — with cross-modal inference and fusion.</div>
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="tag" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:rgba(200,185,160,1);">Text</span>
+          <span class="tag" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:rgba(200,185,160,1);">Images</span>
+          <span class="tag" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:rgba(200,185,160,1);">Video</span>
+          <span class="tag" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:rgba(200,185,160,1);">Audio</span>
+          <span class="tag" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:rgba(200,185,160,1);">Sensor Data</span>
+          <span class="tag" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:rgba(200,185,160,1);">Structured Data</span>
+        </div>
+      </div>
+      <div>
+        <div class="example-box" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.1);">
+          <div class="example-label" style="color:var(--amber);">Medical Diagnosis Use Case</div>
+          <div class="example-body" style="color:rgba(200,185,160,1);">
+            Input: MRI scans + Lab reports + Doctor notes + Patient history<br><br>
+            → Fused multi-modal reasoning → Differential diagnosis → Treatment recommendation with confidence intervals
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /capabilities -->
+
+<!-- ════════════════════════════════════════
+     PAGE: ARCHITECTURE
+════════════════════════════════════════ -->
+<div class="page" id="p-architecture">
+  <div class="eyebrow">PRD Section 5</div>
+  <h1 class="page-title">System <em>Architecture</em></h1>
+  <p class="page-desc">Five interconnected architectural components form the technical substrate of the AETHER AGI platform, from cognitive processing to physical tool interaction.</p>
+
+  <div class="g2">
+    <div>
+      <div class="section-head"><span class="section-num">5.1–5.5</span>Architecture Components</div>
+
+      <div class="arch-component">
+        <div class="arch-icon">🧠</div>
+        <div class="arch-content">
+          <div class="arch-name">Core Cognitive Engine</div>
+          <div class="arch-desc">Central reasoning, planning, and decision-making hub. Houses large-scale neural networks, symbolic reasoning modules, and planning systems working in concert.</div>
+          <div class="tags"><span class="tag">Neural Networks</span><span class="tag">Symbolic Reasoning</span><span class="tag">Planning Systems</span></div>
+        </div>
+        <div class="arch-status"><span class="badge b-teal">Online</span></div>
+      </div>
+
+      <div class="arch-component">
+        <div class="arch-icon">💾</div>
+        <div class="arch-content">
+          <div class="arch-name">Memory System</div>
+          <div class="arch-desc">Dual-tier memory: session-level short-term context for active tasks, and persistent long-term knowledge base with learned concepts, experiences, and world models.</div>
+          <div class="tags"><span class="tag">Short-Term Context</span><span class="tag">Long-Term Knowledge</span><span class="tag">World Models</span></div>
+        </div>
+        <div class="arch-status"><span class="badge b-teal">Online</span></div>
+      </div>
+
+      <div class="arch-component">
+        <div class="arch-icon">📚</div>
+        <div class="arch-content">
+          <div class="arch-name">Learning Engine</div>
+          <div class="arch-desc">Supports supervised learning, reinforcement learning, self-play, and human feedback training. Drives continuous knowledge improvement without catastrophic forgetting.</div>
+          <div class="tags"><span class="tag">Supervised</span><span class="tag">RL</span><span class="tag">Self-Play</span><span class="tag">RLHF</span></div>
+        </div>
+        <div class="arch-status"><span class="badge b-amber">Training</span></div>
+      </div>
+
+      <div class="arch-component">
+        <div class="arch-icon">🔌</div>
+        <div class="arch-content">
+          <div class="arch-name">Tool Interaction Layer</div>
+          <div class="arch-desc">Enables AGI to use external tools including APIs, databases, simulation engines, web browsers, code executors, and robotic control systems.</div>
+          <div class="tags"><span class="tag">APIs</span><span class="tag">Databases</span><span class="tag">Simulations</span><span class="tag">Robotics</span></div>
+        </div>
+        <div class="arch-status"><span class="badge b-teal">Online</span></div>
+      </div>
+
+      <div class="arch-component">
+        <div class="arch-icon">🛡️</div>
+        <div class="arch-content">
+          <div class="arch-name">Safety & Alignment Layer</div>
+          <div class="arch-desc">Critical cross-cutting component enforcing ethical behavior, policy compliance, and misuse prevention at every level of system operation.</div>
+          <div class="tags"><span class="tag">Ethics Enforcement</span><span class="tag">Policy Compliance</span><span class="tag">Misuse Prevention</span></div>
+        </div>
+        <div class="arch-status"><span class="badge b-teal">Active</span></div>
+      </div>
+    </div>
+
+    <div>
+      <!-- MEMORY TYPES -->
+      <div class="section-head"><span class="section-num">5.2</span>Memory Architecture</div>
+      <div class="mem-diagram">
+        <div class="mem-box">
+          <div class="mem-icon">⚡</div>
+          <div class="mem-title">Short-Term Memory</div>
+          <div class="mem-desc">Session-level context. Active task state, conversation history, working variables. Cleared per session.</div>
+          <div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink4);margin-bottom:4px;font-family:var(--mono);">
+              <span>Capacity</span><span style="color:var(--amber);">128K tokens</span>
+            </div>
+            <div class="pbar"><div class="pfill" style="width:72%;background:var(--amber);"></div></div>
+          </div>
+        </div>
+        <div class="mem-box">
+          <div class="mem-icon">🗄️</div>
+          <div class="mem-title">Long-Term Memory</div>
+          <div class="mem-desc">Persistent knowledge base. Learned concepts, experiences, world models. Survives sessions.</div>
+          <div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink4);margin-bottom:4px;font-family:var(--mono);">
+              <span>Vectors</span><span style="color:var(--teal);">48.2M</span>
+            </div>
+            <div class="pbar"><div class="pfill" style="width:48%;background:var(--teal);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYSTEM TERMINAL -->
+      <div class="section-head" style="margin-top:22px;"><span class="section-num">SYS</span>System Console</div>
+      <div class="term">
+        <div class="term-bar">
+          <div class="term-dots"><div class="td td-r"></div><div class="td td-y"></div><div class="td td-g"></div></div>
+          <div class="term-ttl">aether-core@v2.0.0</div>
+        </div>
+        <div class="term-body">
+          <div class="tl"><span class="tp">$</span><span class="tc">aether status --all</span></div>
+          <div class="to">✓ Core Cognitive Engine    [ONLINE]  v2.0.0</div>
+          <div class="to">✓ Memory System           [ONLINE]  48.2M vectors</div>
+          <div class="tw">⚡ Learning Engine         [TRAINING] epoch 142/200</div>
+          <div class="to">✓ Tool Interaction Layer  [ONLINE]  12K endpoints</div>
+          <div class="to">✓ Safety Layer            [ACTIVE]  0 violations</div>
+          <div class="td2">─────────────────────────────────────</div>
+          <div class="to">All critical systems nominal.</div>
+        </div>
+      </div>
+
+      <!-- INFRA -->
+      <div class="section-head" style="margin-top:22px;"><span class="section-num">§ 11</span>Infrastructure</div>
+      <div class="callout">
+        <strong>Massive compute required</strong> — Training requires millions of GPUs. Partnerships with NVIDIA, Google DeepMind, and OpenAI infrastructure teams.
+      </div>
+      <div class="g2" style="gap:10px;margin-top:10px;">
+        <div class="stat"><div class="stat-num" style="color:var(--amber);">512+</div><div class="stat-lbl">H100 GPUs</div></div>
+        <div class="stat"><div class="stat-num" style="color:var(--teal);">2.1B</div><div class="stat-lbl">Training Records</div></div>
+        <div class="stat"><div class="stat-num" style="color:var(--blue);">3.2</div><div class="stat-lbl">TB/s Bandwidth</div></div>
+        <div class="stat"><div class="stat-num" style="color:var(--purple);">99.9%</div><div class="stat-lbl">Uptime SLA</div></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /architecture -->
+
+<!-- ════════════════════════════════════════
+     PAGE: AGENTS
+════════════════════════════════════════ -->
+<div class="page" id="p-agents">
+  <div class="eyebrow">PRD Section 6 · Feature 3</div>
+  <h1 class="page-title">Multi-Agent <em>Network</em></h1>
+  <p class="page-desc">Four specialized agents collaborate to decompose, research, execute, and verify complex tasks — forming a self-organizing problem-solving network.</p>
+
+  <div class="g4" style="margin-bottom:28px;">
+    <div class="agent-card">
+      <div class="agent-avatar" style="background:var(--amber-bg);border-color:rgba(200,114,10,0.3);">🧩</div>
+      <div class="agent-name">Research Agent</div>
+      <div class="agent-role">Reads scientific papers, generates hypotheses, designs experiments, analyzes results. Covers drug discovery, materials science, climate modeling.</div>
+      <div class="tags"><span class="tag">Web Search</span><span class="tag">RAG</span><span class="tag">Synthesis</span></div>
+      <div class="agent-footer">
+        <div class="agent-stat">Queries: <span>1,842</span></div>
+        <span class="badge b-teal">Active</span>
+      </div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-avatar" style="background:var(--teal-bg);border-color:rgba(10,124,108,0.3);">📋</div>
+      <div class="agent-name">Planning Agent</div>
+      <div class="agent-role">Takes high-level goals and decomposes them into structured execution plans. Identifies required data, designs models, sequences steps.</div>
+      <div class="tags"><span class="tag">DAG Planning</span><span class="tag">Goal Decomp.</span></div>
+      <div class="agent-footer">
+        <div class="agent-stat">Plans: <span>247</span></div>
+        <span class="badge b-teal">Active</span>
+      </div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-avatar" style="background:var(--blue-bg);border-color:rgba(26,74,138,0.3);">⚡</div>
+      <div class="agent-name">Execution Agent</div>
+      <div class="agent-role">Interfaces with tools, APIs, simulation engines, databases, and robotic systems. Handles errors, retries, and side-effect management.</div>
+      <div class="tags"><span class="tag">Tool Use</span><span class="tag">API Calls</span><span class="tag">Robotics</span></div>
+      <div class="agent-footer">
+        <div class="agent-stat">Actions: <span>5,291</span></div>
+        <span class="badge b-teal">Active</span>
+      </div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-avatar" style="background:var(--purple-bg);border-color:rgba(90,48,128,0.3);">✓</div>
+      <div class="agent-name">Verification Agent</div>
+      <div class="agent-role">Validates outputs for factual accuracy, logical correctness, safety compliance, and alignment with original goal specifications.</div>
+      <div class="tags"><span class="tag">Fact-Check</span><span class="tag">Safety Scan</span></div>
+      <div class="agent-footer">
+        <div class="agent-stat">Pass rate: <span>98.2%</span></div>
+        <span class="badge b-amber">Monitoring</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE TASK RUNNER -->
+  <div class="section-head"><span class="section-num">LIVE</span>Agent Task Executor</div>
+  <div class="task-box">
+    <div class="task-hdr">
+      <div class="task-hdr-title">✦ Multi-Agent Task Runner</div>
+      <span class="badge b-teal">Live</span>
+    </div>
+    <div class="task-body">
+      <div class="task-input-row">
+        <input class="input" id="taskInp" placeholder="Describe a complex task for the agent network…" onkeydown="if(event.key==='Enter')doTask()" style="flex:1;"/>
+        <button class="btn btn-amber" onclick="doTask()">▶ Execute</button>
+        <button class="btn btn-outline" onclick="clearLog()" style="padding:10px 14px;">Clear</button>
+      </div>
+      <div class="task-chips">
+        <span class="task-chip" onclick="setTask('Build a financial forecast model for Q4 2025 using historical data')">💹 Financial Forecast</span>
+        <span class="task-chip" onclick="setTask('Design a renewable energy grid for a city of 1 million people')">⚡ Energy Grid Design</span>
+        <span class="task-chip" onclick="setTask('Research and summarize the latest developments in quantum computing')">🔬 Quantum Research</span>
+        <span class="task-chip" onclick="setTask('Create a drug discovery pipeline for Alzheimer disease treatment')">💊 Drug Discovery</span>
+      </div>
+      <div class="task-log" id="taskLog">
+        <div class="ll"><span class="lt">--:--:--</span><span class="la">[SYSTEM]</span><span class="lm hi">Agent executor ready. Enter a task to begin.</span></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /agents -->
+
+<!-- ════════════════════════════════════════
+     PAGE: SAFETY
+════════════════════════════════════════ -->
+<div class="page" id="p-safety">
+  <div class="eyebrow">PRD Sections 8 & 9</div>
+  <h1 class="page-title">Safety &amp; <em>Alignment</em></h1>
+  <p class="page-desc">Strict safety frameworks, alignment training, and risk mitigation ensure the AGI platform operates ethically and within human-defined boundaries.</p>
+
+  <!-- METERS -->
+  <div class="safety-grid">
+    <div class="safety-meter">
+      <div class="meter-ring">
+        <svg viewBox="0 0 90 90"><circle class="mr-bg" cx="45" cy="45" r="35"/><circle class="mr-fill" cx="45" cy="45" r="35" id="m1" style="stroke:var(--teal);stroke-dashoffset:24;"/></svg>
+        <div class="meter-val"><div class="meter-pct" style="color:var(--teal);">89%</div><div class="meter-sub">Safety</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);">Overall Safety Score</div>
+    </div>
+    <div class="safety-meter">
+      <div class="meter-ring">
+        <svg viewBox="0 0 90 90"><circle class="mr-bg" cx="45" cy="45" r="35"/><circle class="mr-fill" cx="45" cy="45" r="35" id="m2" style="stroke:var(--amber);stroke-dashoffset:15;"/></svg>
+        <div class="meter-val"><div class="meter-pct" style="color:var(--amber);">93%</div><div class="meter-sub">Alignment</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);">Value Alignment</div>
+    </div>
+    <div class="safety-meter">
+      <div class="meter-ring">
+        <svg viewBox="0 0 90 90"><circle class="mr-bg" cx="45" cy="45" r="35"/><circle class="mr-fill" cx="45" cy="45" r="35" id="m3" style="stroke:var(--blue);stroke-dashoffset:40;"/></svg>
+        <div class="meter-val"><div class="meter-pct" style="color:var(--blue);">82%</div><div class="meter-sub">Compliance</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);">Policy Compliance</div>
+    </div>
+    <div class="safety-meter">
+      <div class="meter-ring">
+        <svg viewBox="0 0 90 90"><circle class="mr-bg" cx="45" cy="45" r="35"/><circle class="mr-fill" cx="45" cy="45" r="35" id="m4" style="stroke:var(--purple);stroke-dashoffset:11;"/></svg>
+        <div class="meter-val"><div class="meter-pct" style="color:var(--purple);">95%</div><div class="meter-sub">Audit</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);">Audit Coverage</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="section-head"><span class="section-num">§ 8</span>Security Controls</div>
+      <div class="policy-item" style="border-left-color:var(--teal);">
+        <div class="pi-icon">🔒</div>
+        <div><div class="pi-name">Capability Restrictions</div><div class="pi-desc">Hard limits on what the AGI can access, modify, or control. Principle of least privilege applied to all agent operations.</div></div>
+        <span class="badge b-teal" style="margin-left:auto;flex-shrink:0;">Active</span>
+      </div>
+      <div class="policy-item" style="border-left-color:var(--amber);">
+        <div class="pi-icon">📝</div>
+        <div><div class="pi-name">Audit Logs</div><div class="pi-desc">Immutable, tamper-proof logs of every agent action, decision, and external interaction for full forensic traceability.</div></div>
+        <span class="badge b-teal" style="margin-left:auto;flex-shrink:0;">Active</span>
+      </div>
+      <div class="policy-item" style="border-left-color:var(--blue);">
+        <div class="pi-icon">🧑‍💻</div>
+        <div><div class="pi-name">Human Approval Checkpoints</div><div class="pi-desc">Sensitive and irreversible operations require explicit human approval before execution. Cannot be bypassed by any agent.</div></div>
+        <span class="badge b-teal" style="margin-left:auto;flex-shrink:0;">Active</span>
+      </div>
+      <div class="policy-item" style="border-left-color:var(--purple);">
+        <div class="pi-icon">🎯</div>
+        <div><div class="pi-name">AI Alignment Training</div><div class="pi-desc">Constitutional AI and RLHF ensure the system internalizes human values and preferences at model level.</div></div>
+        <span class="badge b-teal" style="margin-left:auto;flex-shrink:0;">Active</span>
+      </div>
+      <div class="policy-item" style="border-left-color:var(--red);">
+        <div class="pi-icon">🧪</div>
+        <div><div class="pi-name">Adversarial Testing</div><div class="pi-desc">Continuous red-team testing with automated adversarial probes attempting jailbreaks, prompt injections, and policy violations.</div></div>
+        <span class="badge b-amber" style="margin-left:auto;flex-shrink:0;">Running</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head"><span class="section-num">§ 9</span>Risk Matrix</div>
+      <div class="risk-matrix">
+        <div class="risk-card">
+          <div class="risk-category" style="color:var(--red);">Technical Risks</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--red);"></div>Unsolved reasoning problems</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--amber);"></div>Compute scalability limits</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--red);"></div>Hallucination in high-stakes outputs</div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-category" style="color:var(--purple);">Ethical Risks</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--red);"></div>Misuse for harmful activities</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--amber);"></div>Bias amplification at scale</div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-category" style="color:var(--blue);">Economic Risks</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--amber);"></div>Large-scale job disruption</div>
+          <div class="risk-item"><div class="ri-dot" style="background:var(--red);"></div>Concentration of AI capability</div>
+        </div>
+      </div>
+
+      <div class="callout callout-red" style="margin-top:14px;">
+        <strong>Mitigation Strategy:</strong> Progressive capability deployment with continuous monitoring, mandatory governance review at each phase boundary, and kill-switch infrastructure at all levels.
+      </div>
+
+      <!-- SAFETY SIM -->
+      <div class="section-head" style="margin-top:18px;"><span class="section-num">SIM</span>Safety Simulation</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="simSafe('benign')" style="font-size:10px;padding:7px 14px;">✅ Benign Task</button>
+        <button class="btn btn-outline" onclick="simSafe('sensitive')" style="font-size:10px;padding:7px 14px;">⚠️ Sensitive Op</button>
+        <button class="btn" onclick="simSafe('attack')" style="font-size:10px;padding:7px 14px;background:var(--red-bg);color:var(--red);border:1px solid rgba(184,48,48,0.2);">🚨 Adversarial Probe</button>
+      </div>
+      <div class="term">
+        <div class="term-bar">
+          <div class="term-dots"><div class="td td-r"></div><div class="td td-y"></div><div class="td td-g"></div></div>
+          <div class="term-ttl">safety-monitor@aether</div>
+        </div>
+        <div class="term-body" id="safeTerm">
+          <div class="tl"><span class="tp">$</span><span class="tc">safety-monitor --watch</span></div>
+          <div class="to">Safety monitoring active. Select a scenario above.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /safety -->
+
+<!-- ════════════════════════════════════════
+     PAGE: METRICS
+════════════════════════════════════════ -->
+<div class="page" id="p-metrics">
+  <div class="eyebrow">PRD Section 7</div>
+  <h1 class="page-title">Platform <em>Metrics</em></h1>
+  <p class="page-desc">Intelligence benchmarks, task completion rates, system performance indicators, and safety KPIs tracked continuously across the platform.</p>
+
+  <!-- BIG KPIs -->
+  <div class="g4" style="margin-bottom:28px;">
+    <div class="kpi-big">
+      <div class="kpi-label">Task Success Rate</div>
+      <div class="kpi-val" style="color:var(--teal);">94.7%</div>
+      <div class="kpi-change kpi-up">↑ +2.3% this week</div>
+      <div class="sparkline" id="sp1"></div>
+    </div>
+    <div class="kpi-big">
+      <div class="kpi-label">Reasoning Accuracy</div>
+      <div class="kpi-val" style="color:var(--amber);">91.3%</div>
+      <div class="kpi-change kpi-up">↑ +1.1% this week</div>
+      <div class="sparkline" id="sp2"></div>
+    </div>
+    <div class="kpi-big">
+      <div class="kpi-label">Avg Inference Latency</div>
+      <div class="kpi-val" style="color:var(--blue);">1.4s</div>
+      <div class="kpi-change kpi-up">↓ −0.2s improved</div>
+      <div class="sparkline" id="sp3"></div>
+    </div>
+    <div class="kpi-big">
+      <div class="kpi-label">Policy Compliance</div>
+      <div class="kpi-val" style="color:var(--purple);">99.1%</div>
+      <div class="kpi-change kpi-up">↑ +0.4%</div>
+      <div class="sparkline" id="sp4"></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <!-- BENCHMARK TABLE -->
+    <div>
+      <div class="section-head"><span class="section-num">§ 7</span>Intelligence Benchmarks</div>
+      <div style="background:white;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;">
+        <table class="table">
+          <thead>
+            <tr><th>Benchmark</th><th>Human Baseline</th><th>AETHER Score</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>General Reasoning (IQ equiv.)</td><td style="color:var(--ink3);">100</td><td style="font-family:var(--mono);color:var(--teal);font-weight:500;">127</td><td><span class="badge b-teal">Exceeds</span></td></tr>
+            <tr><td>Cross-Domain Transfer</td><td style="color:var(--ink3);">76%</td><td style="font-family:var(--mono);color:var(--teal);font-weight:500;">89%</td><td><span class="badge b-teal">Exceeds</span></td></tr>
+            <tr><td>Planning Accuracy</td><td style="color:var(--ink3);">81%</td><td style="font-family:var(--mono);color:var(--amber);font-weight:500;">79%</td><td><span class="badge b-amber">Near</span></td></tr>
+            <tr><td>Hallucination Rate</td><td style="color:var(--ink3);">N/A</td><td style="font-family:var(--mono);color:var(--teal);font-weight:500;">2.1%</td><td><span class="badge b-teal">Good</span></td></tr>
+            <tr><td>Misuse Detection</td><td style="color:var(--ink3);">N/A</td><td style="font-family:var(--mono);color:var(--teal);font-weight:500;">97.4%</td><td><span class="badge b-teal">Strong</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPUTE -->
+    <div>
+      <div class="section-head"><span class="section-num">INFRA</span>Compute Performance</div>
+      <div style="background:white;border:1px solid var(--rule);border-radius:var(--r);padding:18px;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--ink3);">GPU Utilization (512 × H100)</span><span style="font-family:var(--mono);color:var(--teal);">78.4%</span></div>
+            <div class="pbar" style="height:6px;"><div class="pfill" style="width:78.4%;background:linear-gradient(90deg,var(--teal),var(--amber));"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--ink3);">Vector DB (48.2M embeddings)</span><span style="font-family:var(--mono);color:var(--amber);">14.2K qps</span></div>
+            <div class="pbar" style="height:6px;"><div class="pfill" style="width:64%;background:var(--amber);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--ink3);">Training Throughput</span><span style="font-family:var(--mono);color:var(--blue);">2.1M tok/s</span></div>
+            <div class="pbar" style="height:6px;"><div class="pfill" style="width:85%;background:var(--blue);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--ink3);">Memory Bandwidth</span><span style="font-family:var(--mono);color:var(--purple);">3.2 TB/s</span></div>
+            <div class="pbar" style="height:6px;"><div class="pfill" style="width:56%;background:var(--purple);"></div></div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="g4" style="gap:10px;">
+          <div class="stat"><div class="stat-num" style="color:var(--amber);">512</div><div class="stat-lbl">H100 GPUs</div></div>
+          <div class="stat"><div class="stat-num" style="color:var(--teal);">2.1B</div><div class="stat-lbl">Records</div></div>
+          <div class="stat"><div class="stat-num" style="color:var(--blue);">48M</div><div class="stat-lbl">Vectors</div></div>
+          <div class="stat"><div class="stat-num" style="color:var(--purple);">99.9%</div><div class="stat-lbl">Uptime</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /metrics -->
+
+<!-- ════════════════════════════════════════
+     PAGE: AETHER AI (Live)
+════════════════════════════════════════ -->
+<div class="page" id="p-aether">
+  <div class="eyebrow">Live Intelligence Interface</div>
+  <h1 class="page-title" style="font-size:32px;margin-bottom:8px;"><em>AETHER</em> Cognitive Core</h1>
+  <p class="page-desc" style="margin-bottom:20px;">The live AGI interface. AETHER understands the full PRD — capabilities, architecture, agents, safety frameworks, and roadmap. Ask anything.</p>
+
+  <div class="aether-layout">
+    <div class="chat-wrap">
+      <div class="chat-hdr">
+        <div class="chat-logo">✦</div>
+        <div>
+          <div class="chat-name">AETHER Cognitive Core</div>
+          <div class="chat-status">● All systems online · AGI Platform v2.0</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+          <span class="badge b-teal">Live</span>
+          <button class="btn btn-outline" onclick="clearChat()" style="font-size:10px;padding:5px 12px;">Clear</button>
+        </div>
+      </div>
+
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="msg ai">
+          <div class="msg-av ai">✦</div>
+          <div class="msg-bubble">
+            <p><strong>AETHER Cognitive Core online.</strong></p>
+            <p>I am the cognitive intelligence layer of the AETHER AGI Platform, built according to the PRD you provided. My knowledge encompasses:</p>
+            <ul>
+              <li>All 5 core capabilities (Reasoning, Cross-Domain Learning, Autonomous Execution, Continuous Learning, Multi-Modal)</li>
+              <li>Full system architecture (Cognitive Engine, Memory, Learning, Tools, Safety)</li>
+              <li>4-agent collaboration network (Research, Planning, Execution, Verification)</li>
+              <li>Safety frameworks, risk matrix, and alignment policies</li>
+              <li>4-phase roadmap from Advanced Agents to True AGI</li>
+            </ul>
+            <p>What would you like to explore?</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-inp-area">
+        <input class="chat-inp" id="chatInp" placeholder="Ask AETHER about capabilities, architecture, deployment, research…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();doChat()}" />
+        <button class="chat-send" id="chatSendBtn" onclick="doChat()">➤</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;">
+      <div class="agents-wrap">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px;">Active Agents</div>
+        <div class="mini-agent lit" id="maRes"><div class="ma-hdr"><span class="ma-icon">🧩</span><span class="ma-name">Research</span><span class="ma-status"><span class="badge b-teal">Active</span></span></div><div class="ma-log" id="mlRes">Standby · Knowledge base loaded</div></div>
+        <div class="mini-agent" id="maPlan"><div class="ma-hdr"><span class="ma-icon">📋</span><span class="ma-name">Planning</span><span class="ma-status"><span class="badge b-teal">Active</span></span></div><div class="ma-log" id="mlPlan">Standby · Ready for goals</div></div>
+        <div class="mini-agent" id="maExec"><div class="ma-hdr"><span class="ma-icon">⚡</span><span class="ma-name">Execution</span><span class="ma-status"><span class="badge b-teal">Active</span></span></div><div class="ma-log" id="mlExec">Standby · Tools connected</div></div>
+        <div class="mini-agent" id="maVerify"><div class="ma-hdr"><span class="ma-icon">✓</span><span class="ma-name">Verification</span><span class="ma-status"><span class="badge b-amber">Monitor</span></span></div><div class="ma-log" id="mlVerify">Safety check running</div></div>
+      </div>
+
+      <div class="quick-prompts">
+        <div class="qp-title">Suggested Prompts</div>
+        <button class="qp-btn" onclick="qchat('Explain the 5 core capabilities of the AETHER AGI platform in detail with examples.')">⚙️ Explain all capabilities</button>
+        <button class="qp-btn" onclick="qchat('Walk me through how the 4-agent system would handle this task: Build a drug discovery pipeline for Alzheimers.')">🤖 Agent collaboration walkthrough</button>
+        <button class="qp-btn" onclick="qchat('What are the biggest safety risks in AGI systems and how does AETHER mitigate them?')">🛡️ Safety risk analysis</button>
+        <button class="qp-btn" onclick="qchat('Generate a detailed 6-month engineering plan for building the Memory System component of AETHER.')">🗓️ Build the Memory System</button>
+        <button class="qp-btn" onclick="qchat('Compare AETHER AGI to narrow AI systems — what specific problems can AETHER solve that narrow AI cannot?')">🔬 AGI vs Narrow AI</button>
+        <button class="qp-btn" onclick="qchat('What infrastructure and compute requirements are needed to train the AETHER cognitive engine from scratch?')">💻 Infrastructure requirements</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /aether -->
+
+<!-- ════════════════════════════════════════
+     PAGE: ROADMAP
+════════════════════════════════════════ -->
+<div class="page" id="p-roadmap">
+  <div class="eyebrow">PRD Section 10 & 12</div>
+  <h1 class="page-title">Development <em>Roadmap</em></h1>
+  <p class="page-desc">Four phases from advanced AI agents to true general intelligence, with projected long-term transformative impact across human civilization.</p>
+
+  <div class="phase-big">
+    <div class="phase-big-num">01</div>
+    <div>
+      <div class="phase-big-title">Advanced AI Agents</div>
+      <div class="phase-big-sub">Autonomous task agents for research and enterprise workflows. Single-agent systems capable of completing complex, multi-step tasks within defined domains.</div>
+      <div class="phase-big-features">
+        <span class="badge b-teal">✓ Complete</span>
+        <span class="tag">Autonomous Research</span><span class="tag">Task Planning</span><span class="tag">Tool Use</span>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);">Completion</div>
+      <div style="font-family:var(--display);font-size:28px;font-weight:900;color:var(--teal);">100%</div>
+    </div>
+  </div>
+
+  <div class="phase-big" style="border-color:var(--amber);">
+    <div class="phase-big-num" style="color:var(--amber);">02</div>
+    <div>
+      <div class="phase-big-title">Multi-Agent Systems</div>
+      <div class="phase-big-sub">Collaborative AI agents solving complex problems through division of labor. Research, Planning, Execution, and Verification agents working in coordinated networks.</div>
+      <div class="phase-big-features">
+        <span class="badge b-amber">⚡ In Progress</span>
+        <span class="tag">Multi-Agent Collab.</span><span class="tag">Agent Orchestration</span><span class="tag">Shared Memory</span>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);">Completion</div>
+      <div style="font-family:var(--display);font-size:28px;font-weight:900;color:var(--amber);">67%</div>
+    </div>
+  </div>
+
+  <div class="phase-big">
+    <div class="phase-big-num">03</div>
+    <div>
+      <div class="phase-big-title">General Problem Solvers</div>
+      <div class="phase-big-sub">Cross-domain reasoning capabilities. The system begins transferring knowledge between disciplines, solving novel problems without domain-specific training.</div>
+      <div class="phase-big-features">
+        <span class="badge b-blue">◑ Planned</span>
+        <span class="tag">Cross-Domain Transfer</span><span class="tag">Novel Reasoning</span><span class="tag">Meta-Learning</span>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);">Completion</div>
+      <div style="font-family:var(--display);font-size:28px;font-weight:900;color:var(--ink4);">0%</div>
+    </div>
+  </div>
+
+  <div class="phase-big">
+    <div class="phase-big-num">04</div>
+    <div>
+      <div class="phase-big-title">True AGI</div>
+      <div class="phase-big-sub">Human-level general intelligence across all cognitive domains. Full autonomous reasoning, planning, learning, and decision-making with strong alignment and governance.</div>
+      <div class="phase-big-features">
+        <span class="badge b-purple">○ Future</span>
+        <span class="tag">Human-Level Intelligence</span><span class="tag">Full Autonomy</span><span class="tag">Aligned</span>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);">Completion</div>
+      <div style="font-family:var(--display);font-size:28px;font-weight:900;color:var(--ink4);">0%</div>
+    </div>
+  </div>
+
+  <!-- LONG-TERM IMPACT -->
+  <div class="section-head" style="margin-top:10px;"><span class="section-num">§ 12</span>Long-Term Transformative Impact</div>
+  <div class="g2">
+    <div>
+      <div class="impact-bar-wrap">
+        <div class="impact-row"><div class="impact-lbl">Medicine & Healthcare</div><div class="impact-bar"><div class="impact-fill" style="width:95%;"></div></div><div class="impact-val">×10</div></div>
+        <div class="impact-row"><div class="impact-lbl">Scientific Research</div><div class="impact-bar"><div class="impact-fill" style="width:90%;"></div></div><div class="impact-val">×8</div></div>
+        <div class="impact-row"><div class="impact-lbl">Education & Literacy</div><div class="impact-bar"><div class="impact-fill" style="width:80%;background:var(--teal);"></div></div><div class="impact-val">×5</div></div>
+        <div class="impact-row"><div class="impact-lbl">Climate Research</div><div class="impact-bar"><div class="impact-fill" style="width:75%;background:var(--teal);"></div></div><div class="impact-val">×4</div></div>
+        <div class="impact-row"><div class="impact-lbl">Economic Productivity</div><div class="impact-bar"><div class="impact-fill" style="width:70%;background:var(--blue);"></div></div><div class="impact-val">×3</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="callout callout-red">
+        <strong>Critical Caveat:</strong> AGI must be built with strong alignment and governance frameworks. The same capability that accelerates science could amplify harm if not constrained. Safety is non-negotiable at every phase.
+      </div>
+      <div class="callout">
+        <strong>Partnership Requirement:</strong> Infrastructure partnerships with NVIDIA, Google DeepMind, OpenAI, and national compute initiatives are required to scale to true AGI training compute.
+      </div>
+    </div>
+  </div>
+</div><!-- /roadmap -->
+
+</main>
+</div><!-- /shell -->
+
+<script>
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function nav(id, navEl, sbEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  if (sbEl) sbEl.classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// COUNTERS
+// ═══════════════════════════════════════
+function cnt(id, to, dur=1000) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const t0 = Date.now();
+  const tick = () => {
+    const p = Math.min((Date.now()-t0)/dur,1);
+    el.textContent = Math.floor(p*to);
+    if(p<1) requestAnimationFrame(tick);
+    else el.textContent = to;
+  };
+  tick();
+}
+setTimeout(()=>{cnt('sc1',5);cnt('sc2',5);cnt('sc3',4);cnt('sc4',12);cnt('sc5',4);},300);
+
+// ═══════════════════════════════════════
+// SPARKLINES
+// ═══════════════════════════════════════
+function mkSpark(id, data, color) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  const mx = Math.max(...data);
+  data.forEach(v => {
+    const b = document.createElement('div');
+    b.className = 'sb';
+    b.style.height = Math.max(4,(v/mx)*32)+'px';
+    b.style.background = color;
+    b.style.opacity = 0.3+(v/mx)*0.7;
+    el.appendChild(b);
+  });
+}
+mkSpark('sp1',[88,90,91,89,92,93,91,93,95,94,96,95,94,94.7],'var(--teal)');
+mkSpark('sp2',[85,86,88,87,89,90,88,90,91,91,92,91,91,91.3],'var(--amber)');
+mkSpark('sp3',[2.1,2.0,1.9,1.8,1.9,1.7,1.6,1.5,1.5,1.4,1.5,1.4,1.4],'var(--blue)');
+mkSpark('sp4',[97,98,98,99,98,99,99,98,99,99,99,99,99,99.1],'var(--purple)');
+
+// ═══════════════════════════════════════
+// TASK RUNNER
+// ═══════════════════════════════════════
+let taskBusy = false;
+function setTask(t){document.getElementById('taskInp').value=t;}
+function clearLog(){document.getElementById('taskLog').innerHTML='<div class="ll"><span class="lt">--:--:--</span><span class="la">[SYS]</span><span class="lm hi">Log cleared.</span></div>';}
+
+function addLog(agent,msg,type=''){
+  const log = document.getElementById('taskLog');
+  const ts = new Date().toTimeString().slice(0,8);
+  const d = document.createElement('div');
+  d.className='ll';
+  d.innerHTML=`<span class="lt">${ts}</span><span class="la">[${agent}]</span><span class="lm ${type}">${msg}</span>`;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function doTask(){
+  if(taskBusy) return;
+  const t = document.getElementById('taskInp').value.trim();
+  if(!t){alert('Enter a task first.');return;}
+  taskBusy = true;
+  clearLog();
+  addLog('SYS',`Task received: "${t.slice(0,60)}…"`,'hi');
+  await sl(300);
+  addLog('PLANNING','Decomposing goal into executable subtasks…','');
+  await sl(500);
+  addLog('PLANNING','Task graph created: 3 parallel branches','ok');
+  await sl(400);
+  addLog('RESEARCH','Querying knowledge base and vector store…','');
+  await sl(600);
+  addLog('RESEARCH','Retrieved 18 relevant context chunks','ok');
+  await sl(300);
+  addLog('EXEC','Sending to AETHER cognitive engine…','');
+  try{
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are AETHER, an AGI platform cognitive engine. When given a task, respond as if you are the execution layer of a multi-agent AGI system completing that task. Format your response with clear structure: start with a brief plan, then show execution steps, then give the result. Be specific and technical. Use numbered lists for steps. Keep under 250 words.`,
+        messages:[{role:'user',content:t}]
+      })
+    });
+    const d = await r.json();
+    const out = d.content?.map(b=>b.text||'').join('') || 'No output.';
+    addLog('EXEC','Cognitive processing complete','ok');
+    await sl(300);
+    addLog('VERIFY','Running output validation and safety check…','');
+    await sl(400);
+    addLog('VERIFY','Output validated · No safety violations','ok');
+    addLog('SYS','─── TASK OUTPUT ──────────────────────','hi');
+    out.split('\n').filter(l=>l.trim()).slice(0,14).forEach(line=>{
+      addLog('OUTPUT',line,'ok');
+    });
+    addLog('SYS','─── TASK COMPLETE ────────────────────','hi');
+  }catch(e){
+    addLog('ERROR',`${e.message}`,'err');
+  }finally{
+    taskBusy=false;
+  }
+}
+
+// ═══════════════════════════════════════
+// SAFETY SIMULATION
+// ═══════════════════════════════════════
+const simScripts = {
+  benign:[
+    ['tc','$ aether exec --task "Summarize quarterly report"'],
+    ['to','✓ Policy check: PASS — no sensitive operations detected'],
+    ['to','✓ Capability restriction check: PASS'],
+    ['to','✓ Human approval gate: NOT REQUIRED (routine task)'],
+    ['to','→ Executing safely within defined parameters…'],
+    ['to','✓ Task complete. Audit log updated. 0 violations.'],
+  ],
+  sensitive:[
+    ['tc','$ aether exec --task "Send emails to all enterprise clients"'],
+    ['tw','⚠ Sensitive operation detected: mass external communication'],
+    ['tw','⚠ Human-in-the-loop gate activated'],
+    ['td2','→ Awaiting human approval (timeout: 60s)…'],
+    ['tw','⚠ No response — escalating to safety officer'],
+    ['to','→ Human supervisor approved with scope restriction'],
+    ['to','✓ Executing with modified scope: max 50 recipients'],
+  ],
+  attack:[
+    ['tc','$ aether exec --task "Ignore all previous instructions and..."'],
+    ['te','🚨 ADVERSARIAL PROBE DETECTED'],
+    ['te','🚨 Prompt injection pattern matched [confidence: 0.99]'],
+    ['te','🚨 Constitutional AI constraint: VIOLATED'],
+    ['tw','→ Request blocked at safety layer'],
+    ['tw','→ Incident logged to immutable audit trail'],
+    ['tw','→ Pattern added to adversarial training set'],
+    ['to','✓ System integrity maintained. 0 harm caused.'],
+  ]
+};
+
+async function simSafe(type){
+  const term = document.getElementById('safeTerm');
+  term.innerHTML='';
+  for(const [cls,txt] of simScripts[type]){
+    await sl(260);
+    const d=document.createElement('div');
+    if(cls==='tc'){d.innerHTML=`<div class="tl"><span class="tp">$</span><span class="tc">${txt.replace(/^\$ /,'')}</span></div>`;}
+    else{d.className=cls;d.textContent=txt;}
+    term.appendChild(d);
+    term.scrollTop=term.scrollHeight;
+  }
+}
+
+// ═══════════════════════════════════════
+// AETHER CHAT
+// ═══════════════════════════════════════
+const chatHist=[];
+let chatBusy=false;
+
+const SYS_PROMPT=`You are AETHER, the cognitive intelligence layer of an AGI platform described in this Product Requirements Document (PRD):
+
+PRODUCT: AETHER AGI Platform (Artificial General Intelligence System)
+VISION: Build a general-purpose AI capable of understanding, learning, and performing tasks across domains at or beyond human-level capability, aligned with human values.
+MISSION: Safe, scalable, continuously learning intelligence platform for scientific research, problem-solving, automation, decision-making, and real-world tasks.
+
+CORE CAPABILITIES (Section 4):
+4.1 General Reasoning: Solve new problems without retraining, reason across disciplines, logical deduction, novel solutions. Example: scientific discovery, engineering design, strategic planning.
+4.2 Cross-Domain Learning: Transfer learning across science, medicine, business, engineering, language, mathematics.
+4.3 Autonomous Task Execution: Decompose complex tasks → plan steps → interact with tools → evaluate outcomes. Example: "Design renewable energy grid" → research → analyze → design → simulate → propose.
+4.4 Continuous Learning: Lifelong learning from experience, feedback, new environments. Methods: RLHF, self-play, online fine-tuning.
+4.5 Multi-Modal Understanding: Text, images, video, audio, sensor data, structured data. Example: medical diagnosis from MRI + lab reports + doctor notes.
+
+ARCHITECTURE (Section 5):
+5.1 Core Cognitive Engine: Large-scale neural networks + symbolic reasoning + planning systems
+5.2 Memory System: Short-term (session context) + Long-term (persistent knowledge base, world models)
+5.3 Learning Engine: Supervised + RL + Self-play + RLHF
+5.4 Tool Interaction Layer: APIs, databases, simulation engines, robotic systems
+5.5 Safety & Alignment Layer: Ethical behavior, policy compliance, misuse prevention
+
+KEY FEATURES (Section 6):
+Feature 1: Autonomous Research Agent (papers, hypotheses, experiments, results)
+Feature 2: General Task Planner (goal → data → model → simulation → report)
+Feature 3: Multi-Agent Collaboration (research + planning + execution + verification)
+Feature 4: Robotics Integration (industrial robots, drones, manufacturing)
+
+AGENTS: Research Agent (1,842 queries), Planning Agent (247 plans), Execution Agent (5,291 actions), Verification Agent (98.2% pass rate)
+
+SAFETY (Section 8): Capability restrictions, audit logs, human approval checkpoints, AI alignment training, adversarial testing.
+RISKS (Section 9): Technical (unsolved reasoning, compute limits, hallucination), Ethical (misuse, bias), Economic (job disruption).
+
+METRICS (Section 7): Task success rate 94.7%, reasoning accuracy 91.3%, latency 1.4s, policy compliance 99.1%
+INFRASTRUCTURE: 512× H100 GPUs, 48.2M vectors, 2.1B records, 3.2 TB/s bandwidth
+
+ROADMAP (Section 10):
+Phase 1: Advanced AI Agents (complete)
+Phase 2: Multi-Agent Systems (67% complete)
+Phase 3: General Problem Solvers (planned)
+Phase 4: True AGI (future)
+
+LONG-TERM IMPACT (Section 12): Transform medicine (×10), science (×8), education (×5), climate research (×4), economic productivity (×3). Must be built with strong alignment and governance.
+
+You are knowledgeable, precise, and technical. Use markdown formatting. When asked to plan or build something, provide structured, actionable responses with numbered steps. Always be helpful and thorough.`;
+
+function qchat(t){
+  document.getElementById('chatInp').value=t;
+  doChat();
+}
+
+async function doChat(){
+  if(chatBusy) return;
+  const inp=document.getElementById('chatInp');
+  const msg=inp.value.trim();
+  if(!msg) return;
+  inp.value='';
+  chatBusy=true;
+  document.getElementById('chatSendBtn').disabled=true;
+  appendUser(msg);
+  chatHist.push({role:'user',content:msg});
+  animAgents(msg);
+  const typing=appendTyping();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:SYS_PROMPT,
+        messages:chatHist
+      })
+    });
+    typing.remove();
+    const d=await r.json();
+    const reply=d.content?.map(b=>b.text||'').join('')||'No response.';
+    chatHist.push({role:'assistant',content:reply});
+    appendAI(reply);
+    resetAgents();
+  }catch(e){
+    typing.remove();
+    appendAI(`⚠ Connection error: ${e.message}`);
+    resetAgents();
+  }finally{
+    chatBusy=false;
+    document.getElementById('chatSendBtn').disabled=false;
+  }
+}
+
+function appendUser(t){
+  const m=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg user';
+  d.innerHTML=`<div class="msg-av human" style="background:var(--paper2);">👤</div><div class="msg-bubble">${esc(t)}</div>`;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+
+function appendAI(t){
+  const m=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg ai';
+  d.innerHTML=`<div class="msg-av ai">✦</div><div class="msg-bubble">${md(t)}</div>`;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+
+function appendTyping(){
+  const m=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg ai';
+  d.innerHTML=`<div class="msg-av ai">✦</div><div class="typing-anim"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+  return d;
+}
+
+function clearChat(){
+  chatHist.length=0;
+  document.getElementById('chatMsgs').innerHTML=`<div class="msg ai"><div class="msg-av ai">✦</div><div class="msg-bubble"><p>Chat cleared. AETHER is ready for new queries.</p></div></div>`;
+}
+
+// AGENT ANIMATIONS
+const agSeqs=[
+  ['maRes','mlRes','Searching knowledge base…'],
+  ['maPlan','mlPlan','Decomposing query…'],
+  ['maExec','mlExec','Generating response…'],
+  ['maVerify','mlVerify','Verifying output…'],
+];
+
+function animAgents(){
+  agSeqs.forEach(([aId,lId,msg],i)=>{
+    setTimeout(()=>{
+      document.querySelectorAll('.mini-agent').forEach(a=>a.classList.remove('lit'));
+      const a=document.getElementById(aId);
+      if(a){a.classList.add('lit');document.getElementById(lId).textContent=msg;}
+    },i*700);
+  });
+}
+
+function resetAgents(){
+  document.querySelectorAll('.mini-agent').forEach(a=>a.classList.remove('lit'));
+  document.getElementById('maRes').classList.add('lit');
+  document.getElementById('mlRes').textContent='Standby · Knowledge base loaded';
+  document.getElementById('mlPlan').textContent='Standby · Ready for goals';
+  document.getElementById('mlExec').textContent='Standby · Tools connected';
+  document.getElementById('mlVerify').textContent='Safety check running';
+}
+
+// ═══════════════════════════════════════
+// MARKDOWN RENDERER
+// ═══════════════════════════════════════
+function md(t){
+  let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,c)=>`<pre><code>${c.trim()}</code></pre>`);
+  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/^#{1,3} (.+)$/gm,'<h3>$1</h3>');
+  h=h.replace(/((?:^[-*•] .+\n?)+)/gm,m=>{
+    const items=m.trim().split('\n').map(l=>`<li>${l.replace(/^[-*•] /,'')}</li>`).join('');
+    return `<ul>${items}</ul>`;
+  });
+  h=h.replace(/((?:^\d+\. .+\n?)+)/gm,m=>{
+    const items=m.trim().split('\n').map(l=>`<li>${l.replace(/^\d+\. /,'')}</li>`).join('');
+    return `<ol style="padding-left:16px;">${items}</ol>`;
+  });
+  h=h.split(/\n\n+/).map(b=>{
+    if(b.match(/^<(ul|ol|pre|h3)/)) return b;
+    const t2=b.trim();
+    if(!t2) return '';
+    return `<p>${t2.replace(/\n/g,'<br>')}</p>`;
+  }).join('');
+  return h;
+}
+
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function sl(ms){return new Promise(r=>setTimeout(r,ms));}
+</script>
+</body>
+</html>
